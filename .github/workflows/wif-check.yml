@@ -1,0 +1,20 @@
+name: wif-check
+on: workflow_dispatch
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/984139309829/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: gha-walrus-repo@cryptic-bolt-398315.iam.gserviceaccount.com
+          token_format: access_token
+      - run: |
+          curl -s "https://oauth2.googleapis.com/tokeninfo?access_token=${{ steps.auth.outputs.access_token }}" | head -c 600
+          echo
+          curl -s -H "Authorization: Bearer ${{ steps.auth.outputs.access_token }}" "https://storage.googleapis.com/storage/v1/b?maxResults=100" | head -c 4000
